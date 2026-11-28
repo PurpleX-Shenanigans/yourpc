@@ -49,7 +49,7 @@ echo "=========================================="
 cloudflared tunnel --url "http://localhost:${PORT}" 2>&1 |
   grep --line-buffered -oE 'https://[a-zA-Z0-9.-]+\.trycloudflare\.com' &
 
-sleep 5
+sleep 12
 
 read -r -p "Save your session? (y/n): " choice
 case "$choice" in
