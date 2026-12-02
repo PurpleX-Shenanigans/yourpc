@@ -1,17 +1,13 @@
 {
   "name": "Free Cloud PC",
   "image": "mcr.microsoft.com/devcontainers/universal:2",
-  "postStartCommand": "docker start cloud-pc || docker run -d --name cloud-pc --privileged --restart always -p 3000:3000 -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e SUBFOLDER=/ -e CUSTOM_USER=cloudpc -e PASSWORD=\"$VNC_PASSWORD\" -v /workspaces/${localWorkspaceFolderBasename}/desktop-data:/config lscr.io/linuxserver/webtop:ubuntu-kde && sudo tailscale up --authkey=\"$TS_KEY\" --hostname=yourpc && sudo tailscale funnel --bg 3000",
+  "postStartCommand": "docker run -d --name cloud-pc --privileged --restart always -p 3000:3000 -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e SUBFOLDER=/ -v /workspaces/${localWorkspaceFolderBasename}/desktop-data:/config lscr.io/linuxserver/webtop:ubuntu-kde",
   "forwardPorts": [3000],
-  "runArgs": ["--device=/dev/net/tun"],
-  "features": {
-    "ghcr.io/tailscale/codespace/tailscale": {}
-  },
   "portsAttributes": {
     "3000": {
       "label": "Ubuntu Desktop UI",
       "onAutoForward": "openBrowser",
-      "visibility": "private"
+      "visibility": "public"
     }
   }
 }
