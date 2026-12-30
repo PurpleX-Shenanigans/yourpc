@@ -13,48 +13,57 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 show_banner() {
-    clear
-    echo -e "${CYAN}====================================================${NC}"
-    echo -e "${CYAN}        💾 YOURPC AUTOMATED AUTO-SAVE & COMMIT      ${NC}"
-    echo -e "${CYAN}====================================================${NC}"
+    echo -e "${CYAN}==========================================${NC}"
+    echo -e "${CYAN}  yourpc auto-save & snapshot${NC}"
+    echo -e "${CYAN}==========================================${NC}"
 }
 
 commit_now() {
     if ! [ "$(docker ps -q -f name=${CONTAINER_NAME})" ]; then
-        echo -e "${RED}[!] Active container '${CONTAINER_NAME}' is not running.${NC}"
+        echo -e "${RED}[-] '${CONTAINER_NAME}' isn't running rn...${NC}"
         return 1
     fi
 
-    echo -e "[$(date +'%T')] ${YELLOW}Saving current session state to '${IMAGE_NAME}'...${NC}"
+    echo -e "[$(date +'%T')] ${YELLOW}[*] saving yourpc to '${IMAGE_NAME}'...${NC}"
     docker commit ${CONTAINER_NAME} ${IMAGE_NAME} >/dev/null 2>&1
 
     if [ $? -eq 0 ]; then
-        echo -e "[$(date +'%T')] ${GREEN}✓ System state saved successfully!${NC}"
-        # Update desktop.sh to use the image if needed
-        if [ -f "desktop.sh" ]; then
-            sed -i "s|^IMAGE=.*|IMAGE=\"${IMAGE_NAME}\"|" desktop.sh 2>/dev/null
+        echo -e "[$(date +'%T')] ${GREEN}  yippie it saved${NC}"
+        # Update startup.sh to use the saved image on next launch
+        if [ -f "startup.sh" ]; then
+            sed -i "s|^IMAGE=.*|IMAGE=\"${IMAGE_NAME}\"|" startup.sh 2>/dev/null
         fi
         return 0
     else
-        echo -e "[$(date +'%T')] ${RED}[-] Failed to save container state.${NC}"
+        echo -e "[$(date +'%T')] ${RED}[-] uh oh failed to save container state.${NC}"
         return 1
     fi
 }
 
 start_auto_save() {
     show_banner
-    echo -e " Enter auto-save interval in minutes (Default: 12 minutes):"
-    read -p " Interval [10-15]: " INTERVAL_MIN
-    INTERVAL_MIN=${INTERVAL_MIN:-12}
+    echo "  pick an auto-save interval in minutes (default: 12)"
+
+    while true; do
+        read -p "  interval [10-15]: " INTERVAL_MIN
+        INTERVAL_MIN=${INTERVAL_MIN:-12}
+
+        if [[ "$INTERVAL_MIN" =~ ^[1-9][0-9]*$ ]]; then
+            break
+        fi
+        echo -e "${RED}[-] pls enter a positive whole number (no negatives, zero, or letters).${NC}"
+    done
 
     # Convert minutes to seconds
     INTERVAL_SEC=$((INTERVAL_MIN * 60))
 
+    echo ""
     show_banner
-    echo -e "${GREEN}✓ Auto-Save is active!${NC}"
-    echo -e "  Saving environment every ${YELLOW}${INTERVAL_MIN} minutes${NC}."
-    echo -e "  Press ${RED}Ctrl + C${NC} anytime to stop auto-save loop.\n"
-    echo -e "${CYAN}----------------------------------------------------${NC}"
+    echo -e "${GREEN}  yippie auto-save is on${NC}"
+    echo -e "  saving every: ${YELLOW}${INTERVAL_MIN} mins${NC}"
+    echo -e "${CYAN}------------------------------------------${NC}"
+    echo -e "  Stop loop:    Ctrl+C"
+    echo -e "${CYAN}==========================================${NC}"
 
     # First immediate save
     commit_now
@@ -62,7 +71,7 @@ start_auto_save() {
     # Periodic loop
     while true; do
         sleep ${INTERVAL_SEC}
-        echo -e "\n${CYAN}----------------------------------------------------${NC}"
+        echo -e "\n${CYAN}------------------------------------------${NC}"
         commit_now
     done
 }
@@ -73,12 +82,12 @@ start_auto_save() {
 chmod +x "$0" 2>/dev/null
 
 show_banner
-echo -e " Choose auto-save mode:"
-echo -e "  ${GREEN}1)${NC} Start Auto-Save Loop (Runs continuously every 10–15 mins)"
-echo -e "  ${GREEN}2)${NC} Save Environment ONCE (Instant snapshot)"
-echo -e "  ${GREEN}3)${NC} Exit"
-echo -e "${CYAN}----------------------------------------------------${NC}"
-read -p "Enter choice [1-3]: " choice
+echo "  pick a mode:"
+echo -e "  ${GREEN}1)${NC} auto-save loop (keeps saving every 10-15 mins)"
+echo -e "  ${GREEN}2)${NC} save once (quick snapshot)"
+echo -e "  ${GREEN}3)${NC} exit"
+echo -e "${CYAN}------------------------------------------${NC}"
+read -p "  choice [1-3]: " choice
 
 case $choice in
     1)
@@ -89,11 +98,13 @@ case $choice in
         commit_now
         ;;
     3)
-        echo -e "\nExiting."
+        echo ""
+        echo "  bye!! thanks for using yourpc :)"
         exit 0
         ;;
     *)
-        echo -e "\n${RED}Invalid option.${NC}"
+        echo ""
+        echo -e "${RED}[-] invalid option (use 1-3).${NC}"
         exit 1
         ;;
 esac
