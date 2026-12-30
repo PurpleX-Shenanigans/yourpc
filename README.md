@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./logo-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="./logo-light.png">
-  <img alt="yourpc logo" src="./logo-light.png" width="200">
+  <img alt="yourpc logo" src="./logo-light.png">
 </picture>
 
 > *Because JioPC sucks, and we deserve better free cloud desktop environments.*
