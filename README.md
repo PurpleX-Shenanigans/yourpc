@@ -49,7 +49,7 @@ Follow these simple steps to spin up your browser-based Cloud PC in under 2 minu
 
 * **Disposable Workspaces:** These workspaces are meant to be disposable; just delete desktop-data to start a fresh workspace
 * **Inactivity Shutdowns:** GitHub Codespaces automatically puts idle environments to sleep after a period of inactivity.
-* **Password Generation:** By default, startup.sh will generate a random password every execution. You can set a password by [using this guide]()
+* **Password Generation:** By default, startup.sh will generate a random password every execution. You can set a password by [using this guide](https://youtu.be/rbaruOWG7WE)
 ---
 
 ## 🤝 Contributing
