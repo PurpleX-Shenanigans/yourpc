@@ -5,61 +5,53 @@ CONTAINER_NAME="cloud-pc-kde"
 PORT=3000
 IMAGE="lscr.io/linuxserver/webtop:ubuntu-kde"
 
-echo "=========================================="
-echo "      Starting KDE Cloud Desktop          "
-echo "=========================================="
+if [ -n "${PASSWORD:-}" ]; then
+    PC_PASS="$PASSWORD"
+    PASS_DISPLAY="(set via Codespaces secret)"
+else
+    PC_PASS="$(openssl rand -base64 12) ([!] Tip: Make a new password via GitHub Secrets; check README.md for more information)"
+    PASS_DISPLAY="$PC_PASS"
+fi
 
+echo "booting up the pc... thanks for using yourpc :)"
 
 if [ "$(docker ps -aq -f name=${CONTAINER_NAME})" ]; then
-    echo " Cleaning up previous desktop container..."
+    echo "[*] cleaning dead containers... "
     docker stop ${CONTAINER_NAME} >/dev/null 2>&1
     docker rm ${CONTAINER_NAME} >/dev/null 2>&1
 fi
 
-echo "Starting KDE Plasma container..."
 docker run -d \
   --name ${CONTAINER_NAME} \
   --restart unless-stopped \
+  --security-opt seccomp=unconfined \
   -p ${PORT}:3000 \
+  --shm-size="1gb" \
+  -v yourpc-data:/config \
   -e CUSTOM_USER="cloudpc" \
-  -e PASSWORD="in-isthebest" \
+  -e PASSWORD="$PC_PASS" \
   ${IMAGE}
 
 if [ $? -ne 0 ]; then
-    echo "[-] Failed to start Docker container."
+    echo "[-] failed to start the docker container."
     exit 1
 fi
 
-echo "Desktop container started on local port ${PORT}."
+echo ""
+echo "=========================================="
+echo "  yippie it turned on"
+echo "  username: cloudpc"
+echo "  password: $PASS_DISPLAY"
+echo "  data: ./desktop-data"
+echo "------------------------------------------"
+echo "  Save session: Ctrl+Shift+C, then ./save.sh"
+echo "  Stop tunnel:  Ctrl+Shift+C, then sudo rm -rf desktop-data"
+echo "  Delete data:  Ctrl+Shift+C, then docker volume rm yourpc-data"
+echo "=========================================="
+echo -n "  Public URL: "
 
-
-echo "Setting up HTTPS public URL via Cloudflare Tunnel..."
-if ! command -v cloudflared &> /dev/null; then
-    echo "[!] cloudflared not found. Installing temporarily..."
-    wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
-    sudo dpkg -i cloudflared-linux-amd64.deb >/dev/null 2>&1
-    rm cloudflared-linux-amd64.deb
+if [ -n "${CODESPACE_NAME:-}" ] && [ -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]; then
+    echo "https://${CODESPACE_NAME}-${PORT}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+else
+    echo "http://localhost:${PORT}"
 fi
-
-echo "=========================================="
-echo " Access your desktop using the URL below (might take some time to appear): "
-echo "=========================================="
-
-# Start tunnel and output public URL
-cloudflared tunnel --url "http://localhost:${PORT}" 2>&1 |
-  grep --line-buffered -oE 'https://[a-zA-Z0-9.-]+\.trycloudflare\.com' &
-
-sleep 12
-
-read -r -p "Save your session? (y/n): " choice
-case "$choice" in
-  [yY]|[yY][eE][sS])
-    ./save.sh
-    ;;
-  *)
-    while true; do
-      echo "here's your latte, that would be 26 dollars. cash or apple pay?"
-      sleep 100
-    done
-    ;;
-esac
