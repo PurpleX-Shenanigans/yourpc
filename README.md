@@ -35,20 +35,16 @@ Follow these simple steps to spin up your browser-based Cloud PC in under 2 minu
    ```bash
    ./startup.sh
    ```
-   * You may agree to save; else open a new terminal (Ctrl+Shift+C and run 
-   ```bash
-   ./save.sh
-   ``` 
-   and then select from there)
+   
 7. **Connect via Cloudflare**  
-   * Wait for the script execution to output the generated `https://xxxx.trycloudflare.com` URL.
+   * Wait for the script execution to output the generated URL.
    * Open the link in any web browser and log in with the generated credentials.
 ---
 
 ## 📌 Important Notes
 
 * **Disposable Workspaces:** These workspaces are meant to be disposable; just delete desktop-data to start a fresh workspace
-* **Securing your session:** If you fork and start the machine without any changes, startup.sh will generate a random password every time. 
+* **Password Generation:** By default, startup.sh will generate a random password every execution. You can set a password by [using this guide](https://youtu.be/rbaruOWG7WE)
 
 ---
 
