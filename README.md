@@ -36,7 +36,7 @@ Follow these simple steps to spin up your browser-based Cloud PC in under 2 minu
    ./startup.sh
    ```
    
-7. **Connect via Cloudflare**  
+7. **Connect via GitHub Workspaces**  
    * Wait for the script execution to output the generated URL.
    * Open the link in any web browser and log in with the generated credentials.
 ---
